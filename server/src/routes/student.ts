@@ -23,6 +23,7 @@ import {
 } from "../lib/studentHelpers";
 import { deleteGoogleCalendarEvent } from "../lib/googleCalendar";
 import { sendBookingEmail } from "../lib/email";
+import { invalidateGoogleBusyCache } from "../lib/slots";
 import { encryptToken } from "../lib/crypto";
 
 export const studentRouter = Router();
@@ -826,6 +827,7 @@ studentRouter.post(
           activeSlotKey: null,
         },
       });
+      invalidateGoogleBusyCache(booking.ownerId);
 
       await sendBookingEmail("CANCELLATION", {
         bookingCode: updated.bookingCode,

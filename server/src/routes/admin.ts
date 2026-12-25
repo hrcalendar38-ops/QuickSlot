@@ -13,6 +13,7 @@ import {
   updateGoogleCalendarEvent,
 } from "../lib/googleCalendar";
 import { sendBookingEmail } from "../lib/email";
+import { invalidateGoogleBusyCache } from "../lib/slots";
 
 export const adminRouter = Router();
 adminRouter.use(requireOwner);
@@ -137,6 +138,7 @@ adminRouter.post(
       },
       include: { candidate: true },
     });
+    invalidateGoogleBusyCache(req.owner!.ownerId);
 
     await sendBookingEmail("CANCELLATION", {
       bookingCode: updated.bookingCode,
@@ -350,6 +352,7 @@ adminRouter.delete("/bookings", async (req: AuthenticatedRequest, res) => {
 adminRouter.post("/sync", async (req: AuthenticatedRequest, res) => {
   try {
     const result = await syncGoogleCalendarBookings(req.owner!.ownerId);
+    invalidateGoogleBusyCache(req.owner!.ownerId);
     res.json(result);
   } catch (err) {
     console.error("[Admin Sync Error]:", err);

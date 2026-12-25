@@ -3,6 +3,43 @@ import { getGoogleBusyIntervals, BusyPeriod } from "./googleCalendar";
 import { fromZonedTime, formatInTimeZone } from "date-fns-tz";
 import { addDays, addMinutes } from "date-fns";
 
+const FREEBUSY_CACHE_TTL_MS = 20 * 1000;
+const freeBusyCache = new Map<
+  string,
+  { expiresAt: number; connected: boolean; busy: BusyPeriod[] }
+>();
+
+export function invalidateGoogleBusyCache(ownerId?: string) {
+  if (!ownerId) {
+    freeBusyCache.clear();
+    return;
+  }
+  for (const key of freeBusyCache.keys()) {
+    if (key.startsWith(`${ownerId}:`)) {
+      freeBusyCache.delete(key);
+    }
+  }
+}
+
+async function getCachedGoogleBusy(
+  ownerId: string,
+  timeMin: Date,
+  timeMax: Date
+): Promise<{ connected: boolean; busy: BusyPeriod[] }> {
+  const key = `${ownerId}:${timeMin.toISOString()}:${timeMax.toISOString()}`;
+  const hit = freeBusyCache.get(key);
+  if (hit && hit.expiresAt > Date.now()) {
+    return { connected: hit.connected, busy: hit.busy };
+  }
+  const fb = await getGoogleBusyIntervals(ownerId, timeMin, timeMax);
+  freeBusyCache.set(key, {
+    expiresAt: Date.now() + FREEBUSY_CACHE_TTL_MS,
+    connected: fb.connected,
+    busy: fb.busy,
+  });
+  return fb;
+}
+
 export type DateStatus = "available" | "fully_booked" | "unavailable";
 
 export interface SlotItem {
@@ -102,7 +139,7 @@ export async function getSlotsForDate(
 
   if (owner.googleConnection?.isConnected) {
     try {
-      const fb = await getGoogleBusyIntervals(ownerId, localStartUtc, localEndUtc);
+      const fb = await getCachedGoogleBusy(ownerId, localStartUtc, localEndUtc);
       googleConnected = fb.connected;
       googleBusy = fb.busy;
     } catch (err) {
@@ -228,7 +265,7 @@ export async function getMonthCalendarSummary(
   let googleBusy: BusyPeriod[] = [];
   if (owner.googleConnection?.isConnected) {
     try {
-      const fb = await getGoogleBusyIntervals(ownerId, monthStartUtc, monthEndUtc);
+      const fb = await getCachedGoogleBusy(ownerId, monthStartUtc, monthEndUtc);
       googleBusy = fb.busy;
     } catch (err) {
       console.error("[Month Calendar FreeBusy Error]:", err);

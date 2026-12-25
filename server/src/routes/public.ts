@@ -9,7 +9,11 @@ import { formatInTimeZone } from "date-fns-tz";
 import rateLimit from "express-rate-limit";
 import { prisma } from "../lib/prisma";
 import { ensureDefaultOwnerExists } from "../lib/auth";
-import { getMonthCalendarSummary, getSlotsForDate } from "../lib/slots";
+import {
+  getMonthCalendarSummary,
+  getSlotsForDate,
+  invalidateGoogleBusyCache,
+} from "../lib/slots";
 import {
   createGoogleCalendarEvent,
   deleteGoogleCalendarEvent,
@@ -497,6 +501,7 @@ publicRouter.post(
     }
 
     // 5. Send confirmation email (non-blocking if SMTP unconfigured)
+    invalidateGoogleBusyCache(fullOwner.id);
     await sendBookingEmail("CONFIRMATION", {
       bookingCode: finalBooking.bookingCode,
       candidateName: candidate.fullName,
@@ -835,6 +840,7 @@ publicRouter.post(
           activeSlotKey: null,
         },
       });
+      invalidateGoogleBusyCache(booking.ownerId);
 
       await sendBookingEmail("CANCELLATION", {
         bookingCode: updated.bookingCode,

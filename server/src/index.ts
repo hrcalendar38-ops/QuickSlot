@@ -8,7 +8,9 @@ dotenv.config();
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
+import compression from "compression";
 import cookieParser from "cookie-parser";
+import { prisma } from "./lib/prisma";
 import { publicRouter } from "./routes/public";
 import { authRouter } from "./routes/auth";
 import { googleRouter } from "./routes/google";
@@ -27,6 +29,7 @@ const FRONTEND_URL = (
 ).replace(/\/+$/, "");
 
 app.use(helmet());
+app.use(compression());
 app.use(
   cors({
     origin: FRONTEND_URL,
@@ -38,6 +41,15 @@ app.use(cookieParser());
 
 app.get("/api/health", (_req, res) => {
   res.json({ ok: true, service: "trainify-interview-server" });
+});
+
+app.get("/api/health/warm", async (_req, res) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    res.json({ ok: true, db: "warm" });
+  } catch {
+    res.status(503).json({ ok: false, db: "cold" });
+  }
 });
 
 app.use("/api/public", publicRouter);

@@ -48,16 +48,23 @@ export async function verifyOwnerSession(
   }
 }
 
+let cachedDefaultOwner: Awaited<ReturnType<typeof prisma.owner.findFirst>> = null;
+
 export async function ensureDefaultOwnerExists() {
+  if (cachedDefaultOwner) return cachedDefaultOwner;
+
   const existing = await prisma.owner.findFirst();
-  if (existing) return existing;
+  if (existing) {
+    cachedDefaultOwner = existing;
+    return existing;
+  }
 
   const email = process.env.ADMIN_EMAIL || "admin@interviewportal.dev";
   const password = process.env.ADMIN_PASSWORD || "AdminPassword123!";
   const name = process.env.ADMIN_NAME || "QuickSlot Team";
   const passwordHash = await bcrypt.hash(password, 12);
 
-  return prisma.owner.create({
+  cachedDefaultOwner = await prisma.owner.create({
     data: {
       email: email.toLowerCase(),
       passwordHash,
@@ -77,6 +84,7 @@ export async function ensureDefaultOwnerExists() {
       },
     },
   });
+  return cachedDefaultOwner;
 }
 
 export interface AuthenticatedRequest extends Request {
