@@ -231,7 +231,7 @@ export function AdminStudentsSection() {
         }),
       });
       setSelectedDetail(null);
-      setFeedback(`Student profile updated to ${decision}.`);
+      setFeedback(`Candidate profile updated to ${decision}.`);
       await loadStudents();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to save review");
@@ -252,7 +252,7 @@ export function AdminStudentsSection() {
       if (agPdf) fd.append("agreementPdf", agPdf);
       await apiFetch("/api/admin/agreement", { method: "PUT", body: fd });
       setAgPdf(null);
-      setFeedback("Student agreement updated!");
+      setFeedback("Candidate agreement updated!");
       await loadStudents();
     } catch (err) {
       setError(
@@ -281,9 +281,9 @@ export function AdminStudentsSection() {
 
       {createdCreds && (
         <div className="rounded-2xl border border-blue-200 bg-blue-50 p-4 text-xs text-blue-900 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-200">
-          <p className="font-bold">Student Credentials Ready (Share with Student):</p>
+          <p className="font-bold">Candidate Credentials Ready (Share with Candidate):</p>
           <p className="mt-1 font-mono">
-            Student ID: <strong>{createdCreds.studentId}</strong> • Email:{" "}
+            Candidate ID: <strong>{createdCreds.studentId}</strong> • Email:{" "}
             <strong>{createdCreds.email}</strong> • Temporary Password:{" "}
             <strong>{createdCreds.password}</strong>
           </p>
@@ -294,7 +294,7 @@ export function AdminStudentsSection() {
       {stats && (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {[
-            { label: "Total Students", val: stats.total, filter: "ALL" },
+            { label: "Total Candidates", val: stats.total, filter: "ALL" },
             { label: "Incomplete", val: stats.incomplete, filter: "INCOMPLETE" },
             {
               label: "Awaiting Approval",
@@ -334,7 +334,7 @@ export function AdminStudentsSection() {
       <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <h2 className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white mb-4">
           <UserPlus className="h-4 w-4 text-blue-600" />
-          Student Management — Create Student Account
+          Candidate Management — Create Candidate Account
         </h2>
         <form
           onSubmit={handleCreateStudent}
@@ -343,7 +343,7 @@ export function AdminStudentsSection() {
           <input
             type="text"
             required
-            placeholder="Student Full Name *"
+            placeholder="Candidate Full Name *"
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
             className="h-10 rounded-xl border border-slate-200 px-3 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
@@ -351,14 +351,14 @@ export function AdminStudentsSection() {
           <input
             type="email"
             required
-            placeholder="Student Email *"
+            placeholder="Candidate Email *"
             value={newEmail}
             onChange={(e) => setNewEmail(e.target.value)}
             className="h-10 rounded-xl border border-slate-200 px-3 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
           />
           <input
             type="text"
-            placeholder="Student ID (auto if blank)"
+            placeholder="Candidate ID (auto if blank)"
             value={newStudentId}
             onChange={(e) => setNewStudentId(e.target.value)}
             className="h-10 rounded-xl border border-slate-200 px-3 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
@@ -385,13 +385,13 @@ export function AdminStudentsSection() {
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h2 className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white">
             <Users className="h-4 w-4 text-blue-600" />
-            Registered Students &amp; Approval Queue
+            Registered Candidates &amp; Approval Queue
           </h2>
           <div className="relative">
             <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400" />
             <input
               type="text"
-              placeholder="Search name, email, Student ID..."
+              placeholder="Search name, email, Candidate ID..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="h-9 rounded-xl border border-slate-200 pl-8 pr-3 text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-white"
@@ -405,15 +405,15 @@ export function AdminStudentsSection() {
           </div>
         ) : students.length === 0 ? (
           <p className="py-6 text-center text-sm text-slate-400">
-            No student accounts found.
+            No candidate accounts found.
           </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-slate-200 dark:border-slate-800 text-xs uppercase text-slate-500">
                 <tr>
-                  <th className="py-2.5 pr-4">Student ID</th>
-                  <th className="py-2.5 pr-4">Student</th>
+                  <th className="py-2.5 pr-4">Candidate ID</th>
+                  <th className="py-2.5 pr-4">Candidate</th>
                   <th className="py-2.5 pr-4">Completion</th>
                   <th className="py-2.5 pr-4">Status</th>
                   <th className="py-2.5 text-right">Actions</th>
@@ -489,7 +489,7 @@ export function AdminStudentsSection() {
       <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-base font-bold text-slate-900 dark:text-white">
-            Configurable Student Agreement
+            Configurable Candidate Agreement
           </h2>
           {agreement?.pdfFileName && (
             <a

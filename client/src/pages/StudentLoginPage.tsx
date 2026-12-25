@@ -79,10 +79,10 @@ export function StudentLoginPage() {
             <Lock className="h-6 w-6" />
           </div>
           <h1 className="mt-4 text-xl font-bold text-slate-900 dark:text-white">
-            Student Portal Sign In
+            Candidate Portal Sign In
           </h1>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            Sign in using the Student ID or email and password provided by your placement administrator.
+            Sign in using the Candidate ID or email and password provided by your placement administrator.
           </p>
         </div>
 
@@ -96,12 +96,12 @@ export function StudentLoginPage() {
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div>
             <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-              Student ID or Registered Email
+              Candidate ID or Registered Email
             </label>
             <input
               type="text"
               required
-              placeholder="e.g. C-0001 or student@example.com"
+              placeholder="e.g. C-0001 or candidate@example.com"
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
               className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
@@ -138,7 +138,7 @@ export function StudentLoginPage() {
         </form>
 
         <p className="mt-5 text-center text-[11px] text-slate-400">
-          Student accounts are created exclusively by the administrator.
+          Candidate accounts are created exclusively by the administrator.
         </p>
       </div>
     </div>

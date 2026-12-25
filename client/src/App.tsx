@@ -21,6 +21,11 @@ export function App() {
         <Route path="/student/dashboard" element={<StudentDashboardPage />} />
         <Route path="/student/profile" element={<StudentProfilePage />} />
         <Route path="/student/book" element={<BookingPage />} />
+        <Route path="/candidate" element={<BookingPage />} />
+        <Route path="/candidate/login" element={<StudentLoginPage />} />
+        <Route path="/candidate/dashboard" element={<StudentDashboardPage />} />
+        <Route path="/candidate/profile" element={<StudentProfilePage />} />
+        <Route path="/candidate/book" element={<BookingPage />} />
         <Route path="/book" element={<BookingPage />} />
         <Route
           path="/confirmation/:bookingCode"

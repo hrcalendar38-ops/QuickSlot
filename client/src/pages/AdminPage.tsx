@@ -440,7 +440,7 @@ export function AdminPage() {
                 : "bg-white text-slate-600 border border-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:border-slate-800"
             }`}
           >
-            Student Management &amp; Approvals
+            Candidate Management &amp; Approvals
           </button>
         </div>
 

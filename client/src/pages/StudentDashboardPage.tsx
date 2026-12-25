@@ -81,7 +81,7 @@ const STATUS_META: Record<
   APPROVED: {
     label: "Approved",
     badgeClass: "bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800",
-    description: "Your profile is approved! You can now book available interview slots.",
+    description: "Your candidate profile has been approved! You can now access and book placement interviews.",
   },
   REJECTED: {
     label: "Rejected",
@@ -170,7 +170,7 @@ export function StudentDashboardPage() {
                 Trainify <span className="text-blue-600 dark:text-blue-400">Placement</span>
               </span>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 -mt-1">
-                Student Dashboard
+                Candidate Dashboard
               </p>
             </div>
           </div>
@@ -279,7 +279,7 @@ export function StudentDashboardPage() {
           <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
             <div className="flex items-center gap-2 text-xs font-bold uppercase text-slate-500">
               <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-              Student Agreement
+              Candidate Agreement
             </div>
             <p className="mt-2 text-lg font-bold text-slate-900 dark:text-white">
               {student.agreement.accepted ? "Accepted" : "Pending Acceptance"}

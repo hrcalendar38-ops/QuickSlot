@@ -468,7 +468,7 @@ export function StudentProfilePage() {
               className="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-600"
             />
             <span>
-              I have read and accept the Student Placement Agreement ({me.agreement.version}).
+              I have read and accept the Candidate Placement Agreement ({me.agreement.version}).
               {me.agreement.acceptedAt && (
                 <span className="ml-1.5 text-emerald-600 font-semibold">
                   (Accepted {new Date(me.agreement.acceptedAt).toLocaleString()})
