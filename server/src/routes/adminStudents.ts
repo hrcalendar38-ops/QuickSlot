@@ -12,6 +12,7 @@ import {
   notifyStudent,
   recordAdminAudit,
 } from "../lib/studentHelpers";
+import { decryptToken } from "../lib/crypto";
 
 export const adminStudentsRouter = Router();
 adminStudentsRouter.use(requireOwner);
@@ -26,16 +27,20 @@ function generateTempPassword(): string {
 }
 
 async function generateUniqueStudentId(): Promise<string> {
-  const year = new Date().getFullYear();
-  for (let i = 0; i < 10; i++) {
-    const code = `STU-${year}-${crypto.randomBytes(2).toString("hex").toUpperCase()}`;
-    const exists = await prisma.studentAccount.findUnique({
-      where: { studentId: code },
-      select: { id: true },
-    });
-    if (!exists) return code;
+  const existing = await prisma.studentAccount.findMany({
+    where: { studentId: { startsWith: "C-" } },
+    select: { studentId: true },
+  });
+  let maxNum = 0;
+  for (const row of existing) {
+    const suffix = row.studentId.slice(2);
+    if (/^\d{4}$/.test(suffix)) {
+      const n = Number(suffix);
+      if (n > maxNum) maxNum = n;
+    }
   }
-  return `STU-${year}-${Date.now().toString().slice(-6)}`;
+  const nextNum = (maxNum % 9999) + 1;
+  return `C-${String(nextNum).padStart(4, "0")}`;
 }
 
 // GET /api/admin/students — List + Search + Stats
@@ -359,7 +364,9 @@ adminStudentsRouter.get(
               tenthMarks: true,
               twelfthMarks: true,
               backlogs: true,
+              panEncrypted: true,
               panMasked: true,
+              panPasswordEncrypted: true,
               hasPanPassword: true,
               completionPercent: true,
               submittedAt: true,
@@ -407,7 +414,44 @@ adminStudentsRouter.get(
         return;
       }
 
-      res.json({ student });
+      let panNumber: string | null = null;
+      let panPassword: string | null = null;
+      if (student.profile?.panEncrypted) {
+        try {
+          panNumber = decryptToken(student.profile.panEncrypted);
+        } catch {
+          panNumber = student.profile.panMasked || null;
+        }
+      }
+      if (student.profile?.panPasswordEncrypted) {
+        try {
+          panPassword = decryptToken(student.profile.panPasswordEncrypted);
+        } catch {
+          panPassword = null;
+        }
+      }
+
+      const safeProfile = student.profile
+        ? (() => {
+            const {
+              panEncrypted: _pe,
+              panPasswordEncrypted: _ppe,
+              ...rest
+            } = student.profile;
+            return {
+              ...rest,
+              panNumber,
+              panPassword,
+            };
+          })()
+        : null;
+
+      res.json({
+        student: {
+          ...student,
+          profile: safeProfile,
+        },
+      });
     } catch (err) {
       console.error("[Admin Get Student Detail Error]:", err);
       res.status(500).json({ error: "Failed to load student profile" });

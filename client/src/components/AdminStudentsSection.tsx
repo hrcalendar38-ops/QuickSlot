@@ -591,10 +591,19 @@ export function AdminStudentsSection() {
                   { label: "PIN Code", val: selectedDetail.profile?.pinCode },
                   { label: "Highest Qualification", val: selectedDetail.profile?.course },
                   { label: "Passing Year", val: selectedDetail.profile?.graduationYear },
-                  { label: "PAN (Masked)", val: selectedDetail.profile?.panMasked },
                   {
-                    label: "PAN Password",
-                    val: selectedDetail.profile?.hasPanPassword ? "Saved (Encrypted)" : "Not provided",
+                    label: "PAN Card Number",
+                    val:
+                      selectedDetail.profile?.panNumber ||
+                      selectedDetail.profile?.panMasked,
+                  },
+                  {
+                    label: "PAN Card Password",
+                    val:
+                      selectedDetail.profile?.panPassword ||
+                      (selectedDetail.profile?.hasPanPassword
+                        ? "Saved (Unable to decrypt)"
+                        : null),
                   },
                 ].map((item) => (
                   <div key={item.label}>

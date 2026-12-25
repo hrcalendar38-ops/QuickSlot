@@ -101,7 +101,7 @@ export function StudentLoginPage() {
             <input
               type="text"
               required
-              placeholder="e.g. STU-2026-AB12 or student@example.com"
+              placeholder="e.g. C-0001 or student@example.com"
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
               className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
