@@ -552,51 +552,66 @@ export function AdminStudentsSection() {
 
       {/* Profile Review Modal */}
       {selectedDetail && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
-          <div className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900">
-            <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4 dark:border-slate-800">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 p-3 sm:p-5">
+          <div className="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+            <div className="flex items-center justify-between border-b border-slate-200 px-6 py-3.5 dark:border-slate-800">
               <div>
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">
                   {selectedDetail.fullName} ({selectedDetail.studentId})
                 </h3>
                 <p className="text-xs text-slate-500">
                   Status: <strong>{selectedDetail.profileStatus}</strong> •{" "}
-                  {selectedDetail.email}
+                  {selectedDetail.email} • Completion:{" "}
+                  <strong>{selectedDetail.profile?.completionPercent ?? 0}%</strong>
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedDetail(null)}
-                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 cursor-pointer"
+                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-6 space-y-5 text-xs">
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 rounded-xl border border-slate-200 p-4 dark:border-slate-800">
-                {Object.entries(selectedDetail.profile || {})
-                  .filter(
-                    ([k]) =>
-                      ![
-                        "id",
-                        "studentAccountId",
-                        "panEncrypted",
-                        "updatedAt",
-                      ].includes(k)
-                  )
-                  .map(([k, v]) => (
-                    <div key={k}>
-                      <p className="text-[10px] uppercase text-slate-400">{k}</p>
-                      <p className="font-semibold text-slate-800 dark:text-slate-200">
-                        {v === null || v === "" ? "—" : String(v)}
-                      </p>
-                    </div>
-                  ))}
+            <div className="flex-1 overflow-y-auto p-5 space-y-4 text-xs">
+              <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-4 rounded-xl border border-slate-200 p-4 dark:border-slate-800">
+                {[
+                  { label: "Full Name", val: selectedDetail.profile?.fullName },
+                  { label: "Father's Name", val: selectedDetail.profile?.fatherName },
+                  { label: "Mother's Name", val: selectedDetail.profile?.motherName },
+                  { label: "Date of Birth", val: selectedDetail.profile?.dateOfBirth },
+                  { label: "Gender", val: selectedDetail.profile?.gender },
+                  { label: "Primary Email", val: selectedDetail.profile?.primaryEmail },
+                  { label: "Mobile Number", val: selectedDetail.profile?.mobileNumber },
+                  { label: "Alternate Mobile", val: selectedDetail.profile?.alternateMobileNumber },
+                  { label: "Current Address", val: selectedDetail.profile?.currentAddress },
+                  { label: "City", val: selectedDetail.profile?.city },
+                  { label: "State", val: selectedDetail.profile?.state },
+                  { label: "PIN Code", val: selectedDetail.profile?.pinCode },
+                  { label: "Highest Qualification", val: selectedDetail.profile?.course },
+                  { label: "Passing Year", val: selectedDetail.profile?.graduationYear },
+                  { label: "PAN (Masked)", val: selectedDetail.profile?.panMasked },
+                  {
+                    label: "PAN Password",
+                    val: selectedDetail.profile?.hasPanPassword ? "Saved (Encrypted)" : "Not provided",
+                  },
+                ].map((item) => (
+                  <div key={item.label}>
+                    <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                      {item.label}
+                    </p>
+                    <p className="mt-0.5 font-semibold text-slate-800 dark:text-slate-200 break-words">
+                      {item.val === null || item.val === undefined || item.val === ""
+                        ? "—"
+                        : String(item.val)}
+                    </p>
+                  </div>
+                ))}
               </div>
 
               {/* Agreement Status */}
-              <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800">
+              <div className="rounded-xl bg-slate-50 px-4 py-2.5 dark:bg-slate-800">
                 <strong>Agreement Acceptance:</strong>{" "}
                 {selectedDetail.acceptances[0]?.accepted
                   ? `Accepted (${selectedDetail.acceptances[0].agreementVersion}) on ${new Date(
@@ -604,53 +619,53 @@ export function AdminStudentsSection() {
                     ).toLocaleString()}`
                   : "Not accepted yet"}
               </div>
+            </div>
 
-              {/* Review Decision Controls */}
-              <div className="space-y-3 border-t border-slate-200 pt-4 dark:border-slate-800">
-                <textarea
-                  rows={2}
-                  placeholder="Admin comments or rejection reason (required for Reject or Request Changes)..."
-                  value={reviewComment}
-                  onChange={(e) => setReviewComment(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 p-3 text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-                />
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    disabled={reviewing}
-                    onClick={() => handleReviewDecision("APPROVED")}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 cursor-pointer"
-                  >
-                    <CheckCircle2 className="h-4 w-4" />
-                    Approve Profile
-                  </button>
-                  <button
-                    type="button"
-                    disabled={reviewing}
-                    onClick={() => handleReviewDecision("CHANGES_REQUESTED")}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-amber-600 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-700 cursor-pointer"
-                  >
-                    <MessageSquareWarning className="h-4 w-4" />
-                    Request Changes
-                  </button>
-                  <button
-                    type="button"
-                    disabled={reviewing}
-                    onClick={() => handleReviewDecision("REJECTED")}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-700 cursor-pointer"
-                  >
-                    <XCircle className="h-4 w-4" />
-                    Reject Profile
-                  </button>
-                  <button
-                    type="button"
-                    disabled={reviewing}
-                    onClick={() => handleReviewDecision("UNDER_ADMIN_REVIEW")}
-                    className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-300 cursor-pointer"
-                  >
-                    Mark Under Review
-                  </button>
-                </div>
+            {/* Pinned Review Decision Footer */}
+            <div className="space-y-3 border-t border-slate-200 bg-slate-50/70 px-6 py-4 dark:border-slate-800 dark:bg-slate-900">
+              <textarea
+                rows={2}
+                placeholder="Admin comments or rejection reason (required for Reject or Request Changes)..."
+                value={reviewComment}
+                onChange={(e) => setReviewComment(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 bg-white p-2.5 text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              />
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  disabled={reviewing}
+                  onClick={() => handleReviewDecision("APPROVED")}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 cursor-pointer"
+                >
+                  <CheckCircle2 className="h-4 w-4" />
+                  Approve Profile
+                </button>
+                <button
+                  type="button"
+                  disabled={reviewing}
+                  onClick={() => handleReviewDecision("CHANGES_REQUESTED")}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-amber-600 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-700 cursor-pointer"
+                >
+                  <MessageSquareWarning className="h-4 w-4" />
+                  Request Changes
+                </button>
+                <button
+                  type="button"
+                  disabled={reviewing}
+                  onClick={() => handleReviewDecision("REJECTED")}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-700 cursor-pointer"
+                >
+                  <XCircle className="h-4 w-4" />
+                  Reject Profile
+                </button>
+                <button
+                  type="button"
+                  disabled={reviewing}
+                  onClick={() => handleReviewDecision("UNDER_ADMIN_REVIEW")}
+                  className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 cursor-pointer"
+                >
+                  Mark Under Review
+                </button>
               </div>
             </div>
           </div>
