@@ -69,10 +69,6 @@ export function evaluateProfileCompletion(
     { label: "Primary Email", ok: Boolean(profile?.primaryEmail?.trim()) },
     { label: "Mobile Number", ok: Boolean(profile?.mobileNumber?.trim()) },
     { label: "Current Address", ok: Boolean(profile?.currentAddress?.trim()) },
-    {
-      label: "Permanent Address",
-      ok: Boolean(profile?.permanentAddress?.trim()),
-    },
     { label: "State", ok: Boolean(profile?.state?.trim()) },
     { label: "City", ok: Boolean(profile?.city?.trim()) },
     { label: "PIN Code", ok: Boolean(profile?.pinCode?.trim()) },

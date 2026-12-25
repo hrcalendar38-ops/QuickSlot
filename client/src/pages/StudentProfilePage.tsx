@@ -51,7 +51,6 @@ export function StudentProfilePage() {
     mobileNumber: "",
     alternateMobileNumber: "",
     currentAddress: "",
-    permanentAddress: "",
     state: "",
     city: "",
     pinCode: "",
@@ -85,7 +84,6 @@ export function StudentProfilePage() {
         mobileNumber: String(p.mobileNumber || ""),
         alternateMobileNumber: String(p.alternateMobileNumber || ""),
         currentAddress: String(p.currentAddress || ""),
-        permanentAddress: String(p.permanentAddress || ""),
         state: String(p.state || ""),
         city: String(p.city || ""),
         pinCode: String(p.pinCode || ""),
@@ -317,16 +315,6 @@ export function StudentProfilePage() {
                   value={form.currentAddress}
                   onChange={(e) =>
                     setForm({ ...form, currentAddress: e.target.value })
-                  }
-                />
-              </div>
-              <div className="sm:col-span-2 lg:col-span-3">
-                <label className={labelCls}>Permanent Address *</label>
-                <input
-                  className={inputCls}
-                  value={form.permanentAddress}
-                  onChange={(e) =>
-                    setForm({ ...form, permanentAddress: e.target.value })
                   }
                 />
               </div>
