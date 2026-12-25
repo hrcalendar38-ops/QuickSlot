@@ -42,10 +42,12 @@ googleRouter.get("/auth", requireOwner, (req: AuthenticatedRequest, res) => {
   }
 
   const state = crypto.randomBytes(24).toString("hex");
+  const isProd =
+    process.env.NODE_ENV === "production" || process.env.RENDER === "true";
   res.cookie("gcal_oauth_state", state, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: isProd,
     maxAge: 600 * 1000,
     path: "/",
   });
