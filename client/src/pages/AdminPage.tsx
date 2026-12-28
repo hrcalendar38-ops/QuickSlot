@@ -61,6 +61,8 @@ interface Settings {
 interface BlockedDate {
   id: string;
   blockedDate: string;
+  startTime: string | null;
+  endTime: string | null;
   reason: string | null;
 }
 
@@ -96,6 +98,9 @@ export function AdminPage() {
 
   // Forms & modals
   const [blockDateInput, setBlockDateInput] = useState("");
+  const [blockFullDay, setBlockFullDay] = useState(true);
+  const [blockStartTime, setBlockStartTime] = useState("13:00");
+  const [blockEndTime, setBlockEndTime] = useState("14:00");
   const [blockReasonInput, setBlockReasonInput] = useState("");
   const [rescheduleTarget, setRescheduleTarget] = useState<Booking | null>(null);
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
@@ -246,15 +251,22 @@ export function AdminPage() {
   async function handleBlockDate(e: React.FormEvent) {
     e.preventDefault();
     if (!blockDateInput) return;
+    if (!blockFullDay && (!blockStartTime || !blockEndTime || blockEndTime <= blockStartTime)) {
+      setFeedback("End time must be after start time.");
+      return;
+    }
     await apiFetch("/api/admin/blocked-dates", {
       method: "POST",
       body: JSON.stringify({
         blockedDate: blockDateInput,
+        startTime: blockFullDay ? null : blockStartTime,
+        endTime: blockFullDay ? null : blockEndTime,
         reason: blockReasonInput || "Blocked by owner",
       }),
     });
     setBlockDateInput("");
     setBlockReasonInput("");
+    setFeedback("Date/time block added.");
     await loadOwnerData();
   }
 
@@ -867,28 +879,60 @@ export function AdminPage() {
                 )}
               </div>
 
-              <form onSubmit={handleBlockDate} className="flex flex-wrap gap-2">
-                <input
-                  type="date"
-                  required
-                  value={blockDateInput}
-                  onChange={(e) => setBlockDateInput(e.target.value)}
-                  className="h-9 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-                />
-                <input
-                  type="text"
-                  placeholder="Reason (optional)"
-                  value={blockReasonInput}
-                  onChange={(e) => setBlockReasonInput(e.target.value)}
-                  className="h-9 flex-1 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-                />
-                <button
-                  type="submit"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 dark:bg-slate-700 cursor-pointer"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                  Block
-                </button>
+              <form onSubmit={handleBlockDate} className="space-y-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    type="date"
+                    required
+                    value={blockDateInput}
+                    onChange={(e) => setBlockDateInput(e.target.value)}
+                    className="h-9 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                  />
+                  <label className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 h-9 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={blockFullDay}
+                      onChange={(e) => setBlockFullDay(e.target.checked)}
+                      className="rounded border-slate-300 text-blue-600"
+                    />
+                    Full Day
+                  </label>
+                  {!blockFullDay && (
+                    <div className="flex items-center gap-1.5">
+                      <input
+                        type="time"
+                        required
+                        value={blockStartTime}
+                        onChange={(e) => setBlockStartTime(e.target.value)}
+                        className="h-9 rounded-xl border border-slate-200 bg-white px-2.5 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                      />
+                      <span className="text-xs text-slate-400">to</span>
+                      <input
+                        type="time"
+                        required
+                        value={blockEndTime}
+                        onChange={(e) => setBlockEndTime(e.target.value)}
+                        className="h-9 rounded-xl border border-slate-200 bg-white px-2.5 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                      />
+                    </div>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <input
+                    type="text"
+                    placeholder="Reason (optional)"
+                    value={blockReasonInput}
+                    onChange={(e) => setBlockReasonInput(e.target.value)}
+                    className="h-9 flex-1 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                  />
+                  <button
+                    type="submit"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 dark:bg-slate-700 cursor-pointer"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    Block
+                  </button>
+                </div>
               </form>
 
               <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800">
@@ -900,12 +944,17 @@ export function AdminPage() {
                       key={bd.id}
                       className="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2 text-xs dark:bg-slate-800"
                     >
-                      <div>
+                      <div className="flex flex-wrap items-center gap-2">
                         <span className="font-semibold text-slate-900 dark:text-white">
                           {bd.blockedDate}
                         </span>
+                        <span className="rounded-md bg-red-50 border border-red-200 px-1.5 py-0.5 text-[10px] font-semibold text-red-700 dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-300">
+                          {bd.startTime && bd.endTime
+                            ? `${bd.startTime} – ${bd.endTime}`
+                            : "Full Day"}
+                        </span>
                         {bd.reason && (
-                          <span className="ml-2 text-slate-500 dark:text-slate-400">
+                          <span className="text-slate-500 dark:text-slate-400">
                             — {bd.reason}
                           </span>
                         )}

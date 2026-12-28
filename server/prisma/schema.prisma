@@ -86,10 +86,11 @@ model BlockedDate {
   ownerId     String
   owner       Owner    @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   blockedDate String   // YYYY-MM-DD in owner timezone
+  startTime   String?  // Optional HH:mm (24h) in owner timezone; null = full day
+  endTime     String?  // Optional HH:mm (24h) in owner timezone; null = full day
   reason      String?
   createdAt   DateTime @default(now())
 
-  @@unique([ownerId, blockedDate])
   @@index([ownerId, blockedDate])
 }
 

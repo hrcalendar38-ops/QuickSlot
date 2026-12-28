@@ -89,10 +89,14 @@ export async function getSlotsForDate(
     "yyyy-MM-dd"
   );
 
+  const hasFullDayBlock = owner.blockedDates.some(
+    (b) => !b.startTime || !b.endTime
+  );
+
   if (
     dateStr < todayStr ||
     dateStr > maxDateStr ||
-    owner.blockedDates.length > 0
+    hasFullDayBlock
   ) {
     return {
       date: dateStr,
@@ -103,6 +107,13 @@ export async function getSlotsForDate(
       maxReached: false,
     };
   }
+
+  const blockedTimeIntervals = owner.blockedDates
+    .filter((b) => b.startTime && b.endTime)
+    .map((b) => ({
+      start: fromZonedTime(`${dateStr}T${b.startTime}:00`, timezone).getTime(),
+      end: fromZonedTime(`${dateStr}T${b.endTime}:00`, timezone).getTime(),
+    }));
 
   const localStartUtc = fromZonedTime(`${dateStr}T00:00:00`, timezone);
   const localEndUtc = fromZonedTime(`${dateStr}T23:59:59.999`, timezone);
@@ -172,7 +183,11 @@ export async function getSlotsForDate(
       "h:mm a"
     )}`;
 
-    if (sMs < minLeadMs) {
+    const isBlockedByTime = blockedTimeIntervals.some((b) =>
+      overlaps(sMs, eMs, b.start, b.end)
+    );
+
+    if (sMs < minLeadMs || isBlockedByTime) {
       slots.push({
         startTime: slotStart.toISOString(),
         endTime: slotEnd.toISOString(),
@@ -272,7 +287,15 @@ export async function getMonthCalendarSummary(
     }
   }
 
-  const blockedSet = new Set(owner.blockedDates.map((b) => b.blockedDate));
+  const blockedByDate = new Map<
+    string,
+    Array<{ startTime: string | null; endTime: string | null }>
+  >();
+  for (const b of owner.blockedDates) {
+    const list = blockedByDate.get(b.blockedDate) || [];
+    list.push({ startTime: b.startTime, endTime: b.endTime });
+    blockedByDate.set(b.blockedDate, list);
+  }
   const bufferMs = settings.bufferMinutes * 60 * 1000;
   const step = effectiveDuration + settings.bufferMinutes;
   const minLeadMs = Date.now() + 15 * 60 * 1000;
@@ -281,10 +304,20 @@ export async function getMonthCalendarSummary(
 
   for (let day = 1; day <= daysInMonth; day++) {
     const dateStr = `${monthPrefix}-${String(day).padStart(2, "0")}`;
-    if (dateStr < todayStr || dateStr > maxDateStr || blockedSet.has(dateStr)) {
+    const dayBlocks = blockedByDate.get(dateStr) || [];
+    const hasFullDayBlock = dayBlocks.some((b) => !b.startTime || !b.endTime);
+
+    if (dateStr < todayStr || dateStr > maxDateStr || hasFullDayBlock) {
       dates.push({ date: dateStr, status: "unavailable" });
       continue;
     }
+
+    const blockedTimeIntervals = dayBlocks
+      .filter((b) => b.startTime && b.endTime)
+      .map((b) => ({
+        start: fromZonedTime(`${dateStr}T${b.startTime}:00`, timezone).getTime(),
+        end: fromZonedTime(`${dateStr}T${b.endTime}:00`, timezone).getTime(),
+      }));
 
     const utcMid = fromZonedTime(`${dateStr}T00:00:00`, timezone);
     const dow = Number(formatInTimeZone(utcMid, timezone, "i")) % 7;
@@ -309,6 +342,9 @@ export async function getMonthCalendarSummary(
       const eMs = slotEnd.getTime();
 
       if (sMs < minLeadMs) continue;
+      if (blockedTimeIntervals.some((b) => overlaps(sMs, eMs, b.start, b.end))) {
+        continue;
+      }
 
       hasAnySlot = true;
       const busyInDb = bookings.some((b) =>

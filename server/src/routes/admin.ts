@@ -430,7 +430,7 @@ adminRouter.put("/settings", async (req: AuthenticatedRequest, res) => {
 adminRouter.get("/blocked-dates", async (req: AuthenticatedRequest, res) => {
   const blockedDates = await prisma.blockedDate.findMany({
     where: { ownerId: req.owner!.ownerId },
-    orderBy: { blockedDate: "asc" },
+    orderBy: [{ blockedDate: "asc" }, { startTime: "asc" }],
   });
   res.json({ blockedDates });
 });
@@ -438,27 +438,47 @@ adminRouter.get("/blocked-dates", async (req: AuthenticatedRequest, res) => {
 adminRouter.post("/blocked-dates", async (req: AuthenticatedRequest, res) => {
   const schema = z.object({
     blockedDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    startTime: z
+      .string()
+      .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
+      .nullable()
+      .optional()
+      .or(z.literal("")),
+    endTime: z
+      .string()
+      .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
+      .nullable()
+      .optional()
+      .or(z.literal("")),
     reason: z.string().trim().max(200).optional(),
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
-    res.status(400).json({ error: "Valid YYYY-MM-DD date required" });
+    res.status(400).json({ error: "Valid YYYY-MM-DD date and HH:mm time required" });
     return;
   }
 
-  const blocked = await prisma.blockedDate.upsert({
-    where: {
-      ownerId_blockedDate: {
-        ownerId: req.owner!.ownerId,
-        blockedDate: parsed.data.blockedDate,
-      },
-    },
-    create: {
+  const startTime = parsed.data.startTime || null;
+  const endTime = parsed.data.endTime || null;
+
+  if ((startTime && !endTime) || (!startTime && endTime)) {
+    res.status(400).json({
+      error: "Both start time and end time are required for a time-range block",
+    });
+    return;
+  }
+
+  if (startTime && endTime && endTime <= startTime) {
+    res.status(400).json({ error: "End time must be after start time" });
+    return;
+  }
+
+  const blocked = await prisma.blockedDate.create({
+    data: {
       ownerId: req.owner!.ownerId,
       blockedDate: parsed.data.blockedDate,
-      reason: parsed.data.reason || "Blocked by owner",
-    },
-    update: {
+      startTime,
+      endTime,
       reason: parsed.data.reason || "Blocked by owner",
     },
   });
