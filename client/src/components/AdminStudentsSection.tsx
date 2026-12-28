@@ -582,7 +582,6 @@ export function AdminStudentsSection() {
                   { label: "Gender", val: selectedDetail.profile?.gender },
                   { label: "Primary Email", val: selectedDetail.profile?.primaryEmail },
                   { label: "Mobile Number", val: selectedDetail.profile?.mobileNumber },
-                  { label: "Alternate Mobile", val: selectedDetail.profile?.alternateMobileNumber },
                   { label: "Current Address", val: selectedDetail.profile?.currentAddress },
                   { label: "City", val: selectedDetail.profile?.city },
                   { label: "State", val: selectedDetail.profile?.state },
