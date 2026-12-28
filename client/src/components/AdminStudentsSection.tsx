@@ -578,8 +578,6 @@ export function AdminStudentsSection() {
               <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-4 rounded-xl border border-slate-200 p-4 dark:border-slate-800">
                 {[
                   { label: "Full Name", val: selectedDetail.profile?.fullName },
-                  { label: "Father's Name", val: selectedDetail.profile?.fatherName },
-                  { label: "Mother's Name", val: selectedDetail.profile?.motherName },
                   { label: "Date of Birth", val: selectedDetail.profile?.dateOfBirth },
                   { label: "Gender", val: selectedDetail.profile?.gender },
                   { label: "Primary Email", val: selectedDetail.profile?.primaryEmail },

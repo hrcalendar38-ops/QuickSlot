@@ -43,8 +43,6 @@ export function StudentProfilePage() {
 
   const [form, setForm] = useState({
     fullName: "",
-    fatherName: "",
-    motherName: "",
     dateOfBirth: "",
     gender: "",
     primaryEmail: "",
@@ -86,8 +84,6 @@ export function StudentProfilePage() {
       const p = s.profile || {};
       setForm({
         fullName: String(p.fullName || s.fullName || ""),
-        fatherName: String(p.fatherName || ""),
-        motherName: String(p.motherName || ""),
         dateOfBirth: String(p.dateOfBirth || ""),
         gender: String(p.gender || ""),
         primaryEmail: String(p.primaryEmail || s.email || ""),
@@ -254,22 +250,6 @@ export function StudentProfilePage() {
                   className={inputCls}
                   value={form.fullName}
                   onChange={(e) => setForm({ ...form, fullName: e.target.value })}
-                />
-              </div>
-              <div>
-                <label className={labelCls}>Father&apos;s Name *</label>
-                <input
-                  className={inputCls}
-                  value={form.fatherName}
-                  onChange={(e) => setForm({ ...form, fatherName: e.target.value })}
-                />
-              </div>
-              <div>
-                <label className={labelCls}>Mother&apos;s Name *</label>
-                <input
-                  className={inputCls}
-                  value={form.motherName}
-                  onChange={(e) => setForm({ ...form, motherName: e.target.value })}
                 />
               </div>
               <div>

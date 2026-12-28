@@ -74,8 +74,6 @@ export function evaluateProfileCompletion(
 ): ProfileCompletionCheck {
   const checks: Array<{ label: string; ok: boolean }> = [
     { label: "Full Name", ok: Boolean(profile?.fullName?.trim()) },
-    { label: "Father's Name", ok: Boolean(profile?.fatherName?.trim()) },
-    { label: "Mother's Name", ok: Boolean(profile?.motherName?.trim()) },
     { label: "Date of Birth", ok: Boolean(profile?.dateOfBirth?.trim()) },
     { label: "Gender", ok: Boolean(profile?.gender?.trim()) },
     { label: "Primary Email", ok: Boolean(profile?.primaryEmail?.trim()) },
