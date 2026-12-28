@@ -606,12 +606,39 @@ export function AdminStudentsSection() {
                         : null),
                   },
                   {
-                    label: "All Documents Submitted",
+                    label: "10th Document",
                     val:
-                      selectedDetail.profile?.submittedAllDocuments === true
+                      selectedDetail.profile?.submitted10th === true
                         ? "Yes"
-                        : selectedDetail.profile?.submittedAllDocuments === false
-                          ? `No — ${selectedDetail.profile?.documentsMissingReason || "No reason"}`
+                        : selectedDetail.profile?.submitted10th === false
+                          ? `No — ${selectedDetail.profile?.reason10th || "No reason"}`
+                          : null,
+                  },
+                  {
+                    label: "12th Degree",
+                    val:
+                      selectedDetail.profile?.submitted12th === true
+                        ? "Yes"
+                        : selectedDetail.profile?.submitted12th === false
+                          ? `No — ${selectedDetail.profile?.reason12th || "No reason"}`
+                          : null,
+                  },
+                  {
+                    label: "Higher Graduation Degree",
+                    val:
+                      selectedDetail.profile?.submittedHigherGrad === true
+                        ? "Yes"
+                        : selectedDetail.profile?.submittedHigherGrad === false
+                          ? `No — ${selectedDetail.profile?.reasonHigherGrad || "No reason"}`
+                          : null,
+                  },
+                  {
+                    label: "Bank Details & Access",
+                    val:
+                      selectedDetail.profile?.submittedBankDetails === true
+                        ? "Yes"
+                        : selectedDetail.profile?.submittedBankDetails === false
+                          ? `No — ${selectedDetail.profile?.reasonBankDetails || "No reason"}`
                           : null,
                   },
                   {

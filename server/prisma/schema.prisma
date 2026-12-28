@@ -240,6 +240,14 @@ model StudentProfile {
   // Verification Checklist
   submittedAllDocuments  Boolean?
   documentsMissingReason String?       @db.Text
+  submitted10th          Boolean?
+  reason10th             String?       @db.Text
+  submitted12th          Boolean?
+  reason12th             String?       @db.Text
+  submittedHigherGrad    Boolean?
+  reasonHigherGrad       String?       @db.Text
+  submittedBankDetails   Boolean?
+  reasonBankDetails      String?       @db.Text
   submittedMobile        Boolean?
   mobileMissingReason    String?       @db.Text
   completionPercent     Int            @default(0)

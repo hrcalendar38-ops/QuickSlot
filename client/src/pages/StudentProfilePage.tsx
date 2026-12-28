@@ -59,8 +59,14 @@ export function StudentProfilePage() {
     graduationYear: "",
     panNumber: "",
     panPassword: "",
-    submittedAllDocuments: null as boolean | null,
-    documentsMissingReason: "",
+    submitted10th: null as boolean | null,
+    reason10th: "",
+    submitted12th: null as boolean | null,
+    reason12th: "",
+    submittedHigherGrad: null as boolean | null,
+    reasonHigherGrad: "",
+    submittedBankDetails: null as boolean | null,
+    reasonBankDetails: "",
     submittedMobile: null as boolean | null,
     mobileMissingReason: "",
   });
@@ -96,11 +102,22 @@ export function StudentProfilePage() {
         graduationYear: String(p.graduationYear || ""),
         panNumber: "",
         panPassword: "",
-        submittedAllDocuments:
-          typeof p.submittedAllDocuments === "boolean"
-            ? p.submittedAllDocuments
+        submitted10th:
+          typeof p.submitted10th === "boolean" ? p.submitted10th : null,
+        reason10th: String(p.reason10th || ""),
+        submitted12th:
+          typeof p.submitted12th === "boolean" ? p.submitted12th : null,
+        reason12th: String(p.reason12th || ""),
+        submittedHigherGrad:
+          typeof p.submittedHigherGrad === "boolean"
+            ? p.submittedHigherGrad
             : null,
-        documentsMissingReason: String(p.documentsMissingReason || ""),
+        reasonHigherGrad: String(p.reasonHigherGrad || ""),
+        submittedBankDetails:
+          typeof p.submittedBankDetails === "boolean"
+            ? p.submittedBankDetails
+            : null,
+        reasonBankDetails: String(p.reasonBankDetails || ""),
         submittedMobile:
           typeof p.submittedMobile === "boolean" ? p.submittedMobile : null,
         mobileMissingReason: String(p.mobileMissingReason || ""),
@@ -433,63 +450,103 @@ export function StudentProfilePage() {
               Submission Verification
             </h2>
 
-            {/* Question 1: All Documents */}
-            <div className="space-y-2.5">
-              <label className={labelCls}>
-                Did you submit all documents? *
-              </label>
-              <div className="flex flex-wrap gap-2">
-                {[
-                  { label: "Yes", val: true },
-                  { label: "No", val: false },
-                ].map((opt) => (
-                  <button
-                    key={opt.label}
-                    type="button"
-                    onClick={() =>
-                      setForm({
-                        ...form,
-                        submittedAllDocuments: opt.val,
-                        documentsMissingReason: opt.val
-                          ? ""
-                          : form.documentsMissingReason,
-                      })
-                    }
-                    className={`rounded-xl border px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
-                      form.submittedAllDocuments === opt.val
-                        ? opt.val
-                          ? "border-emerald-600 bg-emerald-600 text-white"
-                          : "border-red-600 bg-red-600 text-white"
-                        : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-              {form.submittedAllDocuments === true && (
-                <p className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                  ✓ Great! All documents marked as submitted.
-                </p>
-              )}
-              {form.submittedAllDocuments === false && (
-                <div>
-                  <label className={labelCls}>
-                    Reason for not submitting all documents *
-                  </label>
-                  <textarea
-                    rows={2}
-                    required
-                    placeholder="Please explain why all documents are not submitted..."
-                    value={form.documentsMissingReason}
-                    onChange={(e) =>
-                      setForm({ ...form, documentsMissingReason: e.target.value })
-                    }
-                    className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-                  />
+            {/* Individual Document Questions */}
+            {(
+              [
+                {
+                  key: "submitted10th",
+                  reasonKey: "reason10th",
+                  question: "Did you submit your 10th Marksheet / Certificate? *",
+                  placeholder: "Please explain why your 10th document is not submitted...",
+                },
+                {
+                  key: "submitted12th",
+                  reasonKey: "reason12th",
+                  question: "Did you submit your 12th Marksheet / Degree? *",
+                  placeholder: "Please explain why your 12th degree is not submitted...",
+                },
+                {
+                  key: "submittedHigherGrad",
+                  reasonKey: "reasonHigherGrad",
+                  question: "Did you submit your Higher Graduation Degree? *",
+                  placeholder: "Please explain why your higher graduation degree is not submitted...",
+                },
+                {
+                  key: "submittedBankDetails",
+                  reasonKey: "reasonBankDetails",
+                  question: "Did you submit your Bank Details & Access? *",
+                  placeholder: "Please explain why your bank details & access are not submitted...",
+                },
+              ] as const
+            ).map((item, idx) => {
+              const val = form[item.key];
+              const reasonVal = form[item.reasonKey];
+              return (
+                <div
+                  key={item.key}
+                  className={`space-y-2.5 ${
+                    idx > 0 ? "border-t border-slate-100 pt-4 dark:border-slate-800" : ""
+                  }`}
+                >
+                  <label className={labelCls}>{item.question}</label>
+                  <div className="flex flex-wrap gap-2">
+                    {[
+                      { label: "Yes", flag: true },
+                      { label: "No", flag: false },
+                    ].map((opt) => (
+                      <button
+                        key={opt.label}
+                        type="button"
+                        onClick={() =>
+                          setForm({
+                            ...form,
+                            [item.key]: opt.flag,
+                            [item.reasonKey]: opt.flag ? "" : reasonVal,
+                          })
+                        }
+                        className={`rounded-xl border px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                          val === opt.flag
+                            ? opt.flag
+                              ? "border-emerald-600 bg-emerald-600 text-white"
+                              : "border-red-600 bg-red-600 text-white"
+                            : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                  {val === true && (
+                    <p className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                      ✓ Marked as submitted.
+                    </p>
+                  )}
+                  {val === false && (
+                    <div className="space-y-2.5">
+                      <div className="flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs font-semibold text-amber-900 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200">
+                        <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+                        <span>
+                          Document Compliance Notice: All pending documents must be submitted prior to your company joining date to complete onboarding without delays.
+                        </span>
+                      </div>
+                      <div>
+                        <label className={labelCls}>Reason *</label>
+                        <textarea
+                          rows={2}
+                          required
+                          placeholder={item.placeholder}
+                          value={reasonVal}
+                          onChange={(e) =>
+                            setForm({ ...form, [item.reasonKey]: e.target.value })
+                          }
+                          className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                        />
+                      </div>
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
+              );
+            })}
 
             {/* Question 2: Mobile */}
             <div className="space-y-2.5 border-t border-slate-100 pt-4 dark:border-slate-800">

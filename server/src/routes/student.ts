@@ -190,8 +190,14 @@ studentRouter.get(
               backlogs: true,
               panMasked: true,
               hasPanPassword: true,
-              submittedAllDocuments: true,
-              documentsMissingReason: true,
+              submitted10th: true,
+              reason10th: true,
+              submitted12th: true,
+              reason12th: true,
+              submittedHigherGrad: true,
+              reasonHigherGrad: true,
+              submittedBankDetails: true,
+              reasonBankDetails: true,
               submittedMobile: true,
               mobileMissingReason: true,
               completionPercent: true,
@@ -308,8 +314,14 @@ const profileSchema = z.object({
   backlogs: z.string().trim().max(20).optional().or(z.literal("")),
   panNumber: z.string().trim().max(20).optional().or(z.literal("")),
   panPassword: z.string().trim().max(100).optional().or(z.literal("")),
-  submittedAllDocuments: z.boolean().nullable().optional(),
-  documentsMissingReason: z.string().trim().max(1000).optional().or(z.literal("")),
+  submitted10th: z.boolean().nullable().optional(),
+  reason10th: z.string().trim().max(1000).optional().or(z.literal("")),
+  submitted12th: z.boolean().nullable().optional(),
+  reason12th: z.string().trim().max(1000).optional().or(z.literal("")),
+  submittedHigherGrad: z.boolean().nullable().optional(),
+  reasonHigherGrad: z.string().trim().max(1000).optional().or(z.literal("")),
+  submittedBankDetails: z.boolean().nullable().optional(),
+  reasonBankDetails: z.string().trim().max(1000).optional().or(z.literal("")),
   submittedMobile: z.boolean().nullable().optional(),
   mobileMissingReason: z.string().trim().max(1000).optional().or(z.literal("")),
 });
@@ -335,11 +347,27 @@ studentRouter.put(
         return;
       }
 
-      if (d.submittedAllDocuments === false && !d.documentsMissingReason?.trim()) {
-        res.status(400).json({
-          error: "Please provide a reason for not submitting all documents.",
-        });
-        return;
+      const docChecks = [
+        { flag: d.submitted10th, reason: d.reason10th, label: "10th document" },
+        { flag: d.submitted12th, reason: d.reason12th, label: "12th degree" },
+        {
+          flag: d.submittedHigherGrad,
+          reason: d.reasonHigherGrad,
+          label: "Higher Graduation degree",
+        },
+        {
+          flag: d.submittedBankDetails,
+          reason: d.reasonBankDetails,
+          label: "Bank Details & Access",
+        },
+      ];
+      for (const item of docChecks) {
+        if (item.flag === false && !item.reason?.trim()) {
+          res.status(400).json({
+            error: `Please provide a reason for not submitting ${item.label}.`,
+          });
+          return;
+        }
       }
 
       if (d.submittedMobile === false && !d.mobileMissingReason?.trim()) {
@@ -387,14 +415,38 @@ studentRouter.put(
         tenthMarks: d.tenthMarks ?? existingProfile?.tenthMarks ?? null,
         twelfthMarks: d.twelfthMarks ?? existingProfile?.twelfthMarks ?? null,
         backlogs: d.backlogs ?? existingProfile?.backlogs ?? null,
-        submittedAllDocuments:
-          d.submittedAllDocuments !== undefined
-            ? d.submittedAllDocuments
-            : existingProfile?.submittedAllDocuments ?? null,
-        documentsMissingReason:
-          d.submittedAllDocuments === true
+        submitted10th:
+          d.submitted10th !== undefined
+            ? d.submitted10th
+            : existingProfile?.submitted10th ?? null,
+        reason10th:
+          d.submitted10th === true
             ? null
-            : d.documentsMissingReason ?? existingProfile?.documentsMissingReason ?? null,
+            : d.reason10th ?? existingProfile?.reason10th ?? null,
+        submitted12th:
+          d.submitted12th !== undefined
+            ? d.submitted12th
+            : existingProfile?.submitted12th ?? null,
+        reason12th:
+          d.submitted12th === true
+            ? null
+            : d.reason12th ?? existingProfile?.reason12th ?? null,
+        submittedHigherGrad:
+          d.submittedHigherGrad !== undefined
+            ? d.submittedHigherGrad
+            : existingProfile?.submittedHigherGrad ?? null,
+        reasonHigherGrad:
+          d.submittedHigherGrad === true
+            ? null
+            : d.reasonHigherGrad ?? existingProfile?.reasonHigherGrad ?? null,
+        submittedBankDetails:
+          d.submittedBankDetails !== undefined
+            ? d.submittedBankDetails
+            : existingProfile?.submittedBankDetails ?? null,
+        reasonBankDetails:
+          d.submittedBankDetails === true
+            ? null
+            : d.reasonBankDetails ?? existingProfile?.reasonBankDetails ?? null,
         submittedMobile:
           d.submittedMobile !== undefined
             ? d.submittedMobile

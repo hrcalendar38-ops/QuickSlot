@@ -59,6 +59,14 @@ export function evaluateProfileCompletion(
     twelfthMarks?: string | null;
     submittedAllDocuments?: boolean | null;
     documentsMissingReason?: string | null;
+    submitted10th?: boolean | null;
+    reason10th?: string | null;
+    submitted12th?: boolean | null;
+    reason12th?: string | null;
+    submittedHigherGrad?: boolean | null;
+    reasonHigherGrad?: string | null;
+    submittedBankDetails?: boolean | null;
+    reasonBankDetails?: string | null;
     submittedMobile?: boolean | null;
     mobileMissingReason?: string | null;
   } | null,
@@ -79,11 +87,32 @@ export function evaluateProfileCompletion(
     { label: "Highest Course Qualification", ok: Boolean(profile?.course?.trim()) },
     { label: "Passing Year", ok: Boolean(profile?.graduationYear?.trim()) },
     {
-      label: "All Documents Submitted",
+      label: "10th Marksheet / Certificate",
       ok:
-        profile?.submittedAllDocuments === true ||
-        (profile?.submittedAllDocuments === false &&
-          Boolean(profile?.documentsMissingReason?.trim())),
+        profile?.submitted10th === true ||
+        (profile?.submitted10th === false &&
+          Boolean(profile?.reason10th?.trim())),
+    },
+    {
+      label: "12th Marksheet / Degree",
+      ok:
+        profile?.submitted12th === true ||
+        (profile?.submitted12th === false &&
+          Boolean(profile?.reason12th?.trim())),
+    },
+    {
+      label: "Higher Graduation Degree",
+      ok:
+        profile?.submittedHigherGrad === true ||
+        (profile?.submittedHigherGrad === false &&
+          Boolean(profile?.reasonHigherGrad?.trim())),
+    },
+    {
+      label: "Bank Details & Access",
+      ok:
+        profile?.submittedBankDetails === true ||
+        (profile?.submittedBankDetails === false &&
+          Boolean(profile?.reasonBankDetails?.trim())),
     },
     {
       label: "Mobile Submitted",
