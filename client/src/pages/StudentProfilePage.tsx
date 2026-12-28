@@ -533,7 +533,7 @@ export function StudentProfilePage() {
                   <div className="flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs font-semibold text-amber-900 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200">
                     <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
                     <span>
-                      Notice: Mobile will be bought from your first salary.
+                      Policy Notice: If you have not submitted a mobile device, a mobile phone will be arranged for you and its cost will be adjusted against your first month&apos;s salary.
                     </span>
                   </div>
                   <div>

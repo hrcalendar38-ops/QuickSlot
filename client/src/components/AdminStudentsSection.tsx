@@ -620,7 +620,7 @@ export function AdminStudentsSection() {
                       selectedDetail.profile?.submittedMobile === true
                         ? "Yes"
                         : selectedDetail.profile?.submittedMobile === false
-                          ? `No — ${selectedDetail.profile?.mobileMissingReason || "No reason"} (Mobile from 1st salary)`
+                          ? `No — ${selectedDetail.profile?.mobileMissingReason || "No reason"} (To be adjusted from first salary)`
                           : null,
                   },
                 ].map((item) => (
