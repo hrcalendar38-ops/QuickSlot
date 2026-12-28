@@ -18,6 +18,7 @@ import {
   RefreshCw,
   CalendarClock,
   FileText,
+  KeyRound,
 } from "lucide-react";
 import { apiFetch, apiUrl } from "../lib/api";
 import { ThemeToggle } from "../components/ThemeToggle";
@@ -109,6 +110,12 @@ export function AdminPage() {
   const [savingSettings, setSavingSettings] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [showPwdModal, setShowPwdModal] = useState(false);
+  const [currentPwd, setCurrentPwd] = useState("");
+  const [newPwd, setNewPwd] = useState("");
+  const [confirmPwd, setConfirmPwd] = useState("");
+  const [pwdError, setPwdError] = useState<string | null>(null);
+  const [changingPwd, setChangingPwd] = useState(false);
 
   const loadOwnerData = useCallback(async () => {
     const params = new URLSearchParams({ filter: bookingFilter });
@@ -159,6 +166,37 @@ export function AdminPage() {
   async function handleLogout() {
     await apiFetch("/api/auth/logout", { method: "POST" });
     setOwner(null);
+  }
+
+  async function handleChangeAdminPassword(e: React.FormEvent) {
+    e.preventDefault();
+    setPwdError(null);
+    if (newPwd !== confirmPwd) {
+      setPwdError("New password and confirmation do not match.");
+      return;
+    }
+    setChangingPwd(true);
+    try {
+      await apiFetch("/api/auth/change-password", {
+        method: "POST",
+        body: JSON.stringify({
+          currentPassword: currentPwd,
+          newPassword: newPwd,
+        }),
+      });
+      setShowPwdModal(false);
+      setCurrentPwd("");
+      setNewPwd("");
+      setConfirmPwd("");
+      setFeedback("Admin password updated successfully!");
+      setTimeout(() => setFeedback(null), 4000);
+    } catch (err) {
+      setPwdError(
+        err instanceof Error ? err.message : "Failed to change password"
+      );
+    } finally {
+      setChangingPwd(false);
+    }
   }
 
   async function handleSyncNow() {
@@ -392,6 +430,17 @@ export function AdminPage() {
           </div>
           <div className="flex items-center gap-2.5">
             <ThemeToggle />
+            <button
+              type="button"
+              onClick={() => {
+                setPwdError(null);
+                setShowPwdModal(true);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 cursor-pointer"
+            >
+              <KeyRound className="h-3.5 w-3.5" />
+              Password
+            </button>
             <Link
               to="/student"
               className="rounded-xl border border-slate-200 px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
@@ -1032,6 +1081,84 @@ export function AdminPage() {
           </div>
         )}
           </>
+        )}
+
+        {/* Change Admin Password Modal */}
+        {showPwdModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+            <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
+              <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+                Change Admin Password
+              </h3>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                Update the password for {owner.email}
+              </p>
+
+              {pwdError && (
+                <p className="mt-3 flex items-center gap-1.5 rounded-xl bg-red-50 p-3 text-xs text-red-700 dark:bg-red-950/50 dark:text-red-300">
+                  <AlertCircle className="h-4 w-4 shrink-0" />
+                  {pwdError}
+                </p>
+              )}
+
+              <form onSubmit={handleChangeAdminPassword} className="mt-4 space-y-3">
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    Current Password
+                  </label>
+                  <PasswordInput
+                    required
+                    placeholder="Enter current password"
+                    value={currentPwd}
+                    onChange={(e) => setCurrentPwd(e.target.value)}
+                    className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    New Password
+                  </label>
+                  <PasswordInput
+                    required
+                    minLength={6}
+                    placeholder="Min 6 characters"
+                    value={newPwd}
+                    onChange={(e) => setNewPwd(e.target.value)}
+                    className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    Confirm New Password
+                  </label>
+                  <PasswordInput
+                    required
+                    minLength={6}
+                    placeholder="Re-enter new password"
+                    value={confirmPwd}
+                    onChange={(e) => setConfirmPwd(e.target.value)}
+                    className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                  />
+                </div>
+                <div className="flex justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowPwdModal(false)}
+                    className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-300 cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={changingPwd}
+                    className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60 cursor-pointer"
+                  >
+                    {changingPwd ? "Updating..." : "Update Password"}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
         )}
       </main>
     </div>

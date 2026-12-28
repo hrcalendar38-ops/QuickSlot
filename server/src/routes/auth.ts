@@ -10,6 +10,7 @@ import {
   requireOwner,
   signOwnerSession,
 } from "../lib/auth";
+import { recordAdminAudit } from "../lib/studentHelpers";
 
 export const authRouter = Router();
 
@@ -99,3 +100,60 @@ authRouter.get("/me", requireOwner, async (req: AuthenticatedRequest, res) => {
 
   res.json({ owner });
 });
+
+authRouter.post(
+  "/change-password",
+  requireOwner,
+  async (req: AuthenticatedRequest, res) => {
+    try {
+      const schema = z.object({
+        currentPassword: z.string().min(1, "Current password is required"),
+        newPassword: z
+          .string()
+          .min(6, "New password must be at least 6 characters")
+          .max(100),
+      });
+      const parsed = schema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({
+          error: parsed.error.issues[0]?.message || "Invalid password input",
+        });
+        return;
+      }
+
+      const owner = await prisma.owner.findUnique({
+        where: { id: req.owner!.ownerId },
+      });
+      if (!owner) {
+        res.status(404).json({ error: "Owner account not found" });
+        return;
+      }
+
+      const valid = await bcrypt.compare(
+        parsed.data.currentPassword,
+        owner.passwordHash
+      );
+      if (!valid) {
+        res.status(400).json({ error: "Current password is incorrect" });
+        return;
+      }
+
+      const passwordHash = await bcrypt.hash(parsed.data.newPassword, 12);
+      await prisma.owner.update({
+        where: { id: owner.id },
+        data: { passwordHash },
+      });
+
+      await recordAdminAudit({
+        ownerId: owner.id,
+        ownerEmail: owner.email,
+        action: "CHANGE_ADMIN_PASSWORD",
+      });
+
+      res.json({ success: true });
+    } catch (err) {
+      console.error("[Admin Change Password Error]:", err);
+      res.status(500).json({ error: "Failed to change password" });
+    }
+  }
+);
