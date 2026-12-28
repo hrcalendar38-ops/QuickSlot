@@ -52,7 +52,7 @@ interface StudentDetail {
   email: string;
   isActive: boolean;
   profileStatus: string;
-  profile: Record<string, string | number | null> | null;
+  profile: Record<string, string | number | boolean | null> | null;
   documents: Array<{
     id: string;
     docType: string;
@@ -604,6 +604,24 @@ export function AdminStudentsSection() {
                       (selectedDetail.profile?.hasPanPassword
                         ? "Saved (Unable to decrypt)"
                         : null),
+                  },
+                  {
+                    label: "All Documents Submitted",
+                    val:
+                      selectedDetail.profile?.submittedAllDocuments === true
+                        ? "Yes"
+                        : selectedDetail.profile?.submittedAllDocuments === false
+                          ? `No — ${selectedDetail.profile?.documentsMissingReason || "No reason"}`
+                          : null,
+                  },
+                  {
+                    label: "Mobile Submitted",
+                    val:
+                      selectedDetail.profile?.submittedMobile === true
+                        ? "Yes"
+                        : selectedDetail.profile?.submittedMobile === false
+                          ? `No — ${selectedDetail.profile?.mobileMissingReason || "No reason"} (Mobile from 1st salary)`
+                          : null,
                   },
                 ].map((item) => (
                   <div key={item.label}>

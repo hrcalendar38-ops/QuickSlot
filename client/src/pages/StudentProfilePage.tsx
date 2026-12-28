@@ -23,7 +23,7 @@ interface MePayload {
   profileStatus: string;
   completionPercent: number;
   missingFields: string[];
-  profile: Record<string, string | number | null> | null;
+  profile: Record<string, string | number | boolean | null> | null;
   agreement: {
     id: string;
     version: string;
@@ -59,6 +59,10 @@ export function StudentProfilePage() {
     graduationYear: "",
     panNumber: "",
     panPassword: "",
+    submittedAllDocuments: null as boolean | null,
+    documentsMissingReason: "",
+    submittedMobile: null as boolean | null,
+    mobileMissingReason: "",
   });
 
   const [agreementChecked, setAgreementChecked] = useState(false);
@@ -92,6 +96,14 @@ export function StudentProfilePage() {
         graduationYear: String(p.graduationYear || ""),
         panNumber: "",
         panPassword: "",
+        submittedAllDocuments:
+          typeof p.submittedAllDocuments === "boolean"
+            ? p.submittedAllDocuments
+            : null,
+        documentsMissingReason: String(p.documentsMissingReason || ""),
+        submittedMobile:
+          typeof p.submittedMobile === "boolean" ? p.submittedMobile : null,
+        mobileMissingReason: String(p.mobileMissingReason || ""),
       });
       setAgreementChecked(s.agreement.accepted);
     } catch {
@@ -412,6 +424,135 @@ export function StudentProfilePage() {
                   className={inputCls}
                 />
               </div>
+            </div>
+          </section>
+
+          {/* Submission Verification */}
+          <section className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900 space-y-5">
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
+              Submission Verification
+            </h2>
+
+            {/* Question 1: All Documents */}
+            <div className="space-y-2.5">
+              <label className={labelCls}>
+                Did you submit all documents? *
+              </label>
+              <div className="flex flex-wrap gap-2">
+                {[
+                  { label: "Yes", val: true },
+                  { label: "No", val: false },
+                ].map((opt) => (
+                  <button
+                    key={opt.label}
+                    type="button"
+                    onClick={() =>
+                      setForm({
+                        ...form,
+                        submittedAllDocuments: opt.val,
+                        documentsMissingReason: opt.val
+                          ? ""
+                          : form.documentsMissingReason,
+                      })
+                    }
+                    className={`rounded-xl border px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                      form.submittedAllDocuments === opt.val
+                        ? opt.val
+                          ? "border-emerald-600 bg-emerald-600 text-white"
+                          : "border-red-600 bg-red-600 text-white"
+                        : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+              {form.submittedAllDocuments === true && (
+                <p className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                  ✓ Great! All documents marked as submitted.
+                </p>
+              )}
+              {form.submittedAllDocuments === false && (
+                <div>
+                  <label className={labelCls}>
+                    Reason for not submitting all documents *
+                  </label>
+                  <textarea
+                    rows={2}
+                    required
+                    placeholder="Please explain why all documents are not submitted..."
+                    value={form.documentsMissingReason}
+                    onChange={(e) =>
+                      setForm({ ...form, documentsMissingReason: e.target.value })
+                    }
+                    className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                  />
+                </div>
+              )}
+            </div>
+
+            {/* Question 2: Mobile */}
+            <div className="space-y-2.5 border-t border-slate-100 pt-4 dark:border-slate-800">
+              <label className={labelCls}>Did you submit Mobile? *</label>
+              <div className="flex flex-wrap gap-2">
+                {[
+                  { label: "Yes", val: true },
+                  { label: "No", val: false },
+                ].map((opt) => (
+                  <button
+                    key={opt.label}
+                    type="button"
+                    onClick={() =>
+                      setForm({
+                        ...form,
+                        submittedMobile: opt.val,
+                        mobileMissingReason: opt.val
+                          ? ""
+                          : form.mobileMissingReason,
+                      })
+                    }
+                    className={`rounded-xl border px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                      form.submittedMobile === opt.val
+                        ? opt.val
+                          ? "border-emerald-600 bg-emerald-600 text-white"
+                          : "border-red-600 bg-red-600 text-white"
+                        : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+              {form.submittedMobile === true && (
+                <p className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                  ✓ Great! Mobile marked as submitted.
+                </p>
+              )}
+              {form.submittedMobile === false && (
+                <div className="space-y-2.5">
+                  <div className="flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs font-semibold text-amber-900 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200">
+                    <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+                    <span>
+                      Notice: Mobile will be bought from your first salary.
+                    </span>
+                  </div>
+                  <div>
+                    <label className={labelCls}>
+                      Reason for not submitting mobile *
+                    </label>
+                    <textarea
+                      rows={2}
+                      required
+                      placeholder="Please explain why mobile is not submitted..."
+                      value={form.mobileMissingReason}
+                      onChange={(e) =>
+                        setForm({ ...form, mobileMissingReason: e.target.value })
+                      }
+                      className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                    />
+                  </div>
+                </div>
+              )}
             </div>
           </section>
 

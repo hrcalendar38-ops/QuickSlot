@@ -237,6 +237,11 @@ model StudentProfile {
   panMasked             String?
   panPasswordEncrypted  String?        @db.Text
   hasPanPassword        Boolean        @default(false)
+  // Verification Checklist
+  submittedAllDocuments  Boolean?
+  documentsMissingReason String?       @db.Text
+  submittedMobile        Boolean?
+  mobileMissingReason    String?       @db.Text
   completionPercent     Int            @default(0)
   submittedAt           DateTime?
   createdAt             DateTime       @default(now())

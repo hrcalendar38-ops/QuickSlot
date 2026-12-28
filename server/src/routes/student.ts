@@ -190,6 +190,10 @@ studentRouter.get(
               backlogs: true,
               panMasked: true,
               hasPanPassword: true,
+              submittedAllDocuments: true,
+              documentsMissingReason: true,
+              submittedMobile: true,
+              mobileMissingReason: true,
               completionPercent: true,
               submittedAt: true,
               updatedAt: true,
@@ -304,6 +308,10 @@ const profileSchema = z.object({
   backlogs: z.string().trim().max(20).optional().or(z.literal("")),
   panNumber: z.string().trim().max(20).optional().or(z.literal("")),
   panPassword: z.string().trim().max(100).optional().or(z.literal("")),
+  submittedAllDocuments: z.boolean().nullable().optional(),
+  documentsMissingReason: z.string().trim().max(1000).optional().or(z.literal("")),
+  submittedMobile: z.boolean().nullable().optional(),
+  mobileMissingReason: z.string().trim().max(1000).optional().or(z.literal("")),
 });
 
 studentRouter.put(
@@ -323,6 +331,20 @@ studentRouter.put(
       if (d.panNumber && !isValidPan(d.panNumber)) {
         res.status(400).json({
           error: "Invalid PAN format. Expected 10 characters (e.g. ABCDE1234F)",
+        });
+        return;
+      }
+
+      if (d.submittedAllDocuments === false && !d.documentsMissingReason?.trim()) {
+        res.status(400).json({
+          error: "Please provide a reason for not submitting all documents.",
+        });
+        return;
+      }
+
+      if (d.submittedMobile === false && !d.mobileMissingReason?.trim()) {
+        res.status(400).json({
+          error: "Please provide a reason for not submitting mobile.",
         });
         return;
       }
@@ -365,6 +387,22 @@ studentRouter.put(
         tenthMarks: d.tenthMarks ?? existingProfile?.tenthMarks ?? null,
         twelfthMarks: d.twelfthMarks ?? existingProfile?.twelfthMarks ?? null,
         backlogs: d.backlogs ?? existingProfile?.backlogs ?? null,
+        submittedAllDocuments:
+          d.submittedAllDocuments !== undefined
+            ? d.submittedAllDocuments
+            : existingProfile?.submittedAllDocuments ?? null,
+        documentsMissingReason:
+          d.submittedAllDocuments === true
+            ? null
+            : d.documentsMissingReason ?? existingProfile?.documentsMissingReason ?? null,
+        submittedMobile:
+          d.submittedMobile !== undefined
+            ? d.submittedMobile
+            : existingProfile?.submittedMobile ?? null,
+        mobileMissingReason:
+          d.submittedMobile === true
+            ? null
+            : d.mobileMissingReason ?? existingProfile?.mobileMissingReason ?? null,
       };
 
       const completion = evaluateProfileCompletion(

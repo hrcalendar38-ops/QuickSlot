@@ -57,6 +57,10 @@ export function evaluateProfileCompletion(
     cgpaOrPercentage?: string | null;
     tenthMarks?: string | null;
     twelfthMarks?: string | null;
+    submittedAllDocuments?: boolean | null;
+    documentsMissingReason?: string | null;
+    submittedMobile?: boolean | null;
+    mobileMissingReason?: string | null;
   } | null,
   docTypes: DocumentType[]
 ): ProfileCompletionCheck {
@@ -74,6 +78,20 @@ export function evaluateProfileCompletion(
     { label: "PIN Code", ok: Boolean(profile?.pinCode?.trim()) },
     { label: "Highest Course Qualification", ok: Boolean(profile?.course?.trim()) },
     { label: "Passing Year", ok: Boolean(profile?.graduationYear?.trim()) },
+    {
+      label: "All Documents Submitted",
+      ok:
+        profile?.submittedAllDocuments === true ||
+        (profile?.submittedAllDocuments === false &&
+          Boolean(profile?.documentsMissingReason?.trim())),
+    },
+    {
+      label: "Mobile Submitted",
+      ok:
+        profile?.submittedMobile === true ||
+        (profile?.submittedMobile === false &&
+          Boolean(profile?.mobileMissingReason?.trim())),
+    },
   ];
 
   const completed = checks.filter((c) => c.ok).length;
