@@ -13,6 +13,8 @@ import {
   recordAdminAudit,
 } from "../lib/studentHelpers";
 import { decryptToken } from "../lib/crypto";
+import { deleteGoogleCalendarEvent } from "../lib/googleCalendar";
+import { invalidateGoogleBusyCache } from "../lib/slots";
 
 export const adminStudentsRouter = Router();
 adminStudentsRouter.use(requireOwner);
@@ -319,6 +321,64 @@ adminStudentsRouter.post(
     });
 
     res.json({ temporaryPassword });
+  }
+);
+
+// DELETE /api/admin/students/:id — Permanently Delete Candidate Account
+adminStudentsRouter.delete(
+  "/students/:id",
+  async (req: AuthenticatedRequest, res) => {
+    try {
+      const ownerId = req.owner!.ownerId;
+      const student = await prisma.studentAccount.findFirst({
+        where: { id: String(req.params.id), ownerId },
+        select: { id: true, studentId: true, fullName: true, email: true },
+      });
+
+      if (!student) {
+        res.status(404).json({ error: "Candidate account not found" });
+        return;
+      }
+
+      const bookings = await prisma.booking.findMany({
+        where: { studentAccountId: student.id, ownerId },
+        select: { id: true, googleEventId: true, status: true },
+      });
+
+      for (const b of bookings) {
+        if (b.googleEventId && b.status !== "CANCELLED") {
+          try {
+            await deleteGoogleCalendarEvent(ownerId, b.googleEventId);
+          } catch (err) {
+            console.error("[Delete Candidate GCal Error]:", err);
+          }
+        }
+      }
+
+      await prisma.$transaction([
+        prisma.booking.deleteMany({
+          where: { studentAccountId: student.id, ownerId },
+        }),
+        prisma.studentAccount.delete({
+          where: { id: student.id },
+        }),
+      ]);
+
+      invalidateGoogleBusyCache(ownerId);
+
+      await recordAdminAudit({
+        ownerId,
+        ownerEmail: req.owner!.email,
+        action: "DELETE_CANDIDATE_ACCOUNT",
+        targetStudentId: student.studentId,
+        details: `Permanently deleted ${student.fullName} (${student.email})`,
+      });
+
+      res.json({ success: true });
+    } catch (err) {
+      console.error("[Admin Delete Candidate Error]:", err);
+      res.status(500).json({ error: "Failed to delete candidate account" });
+    }
   }
 );
 

@@ -14,6 +14,7 @@ import {
   X,
   Power,
   MessageSquareWarning,
+  Trash2,
 } from "lucide-react";
 import { apiFetch, apiUrl } from "../lib/api";
 
@@ -197,6 +198,26 @@ export function AdminStudentsSection() {
       password: res.temporaryPassword,
     });
     setFeedback(`Password reset for ${s.studentId}.`);
+  }
+
+  async function handleDeleteStudent(s: StudentSummary) {
+    if (
+      !window.confirm(
+        `Permanently delete candidate ${s.fullName} (${s.studentId})? This will remove their profile, approvals, and any associated bookings and cannot be undone.`
+      )
+    ) {
+      return;
+    }
+    setError(null);
+    try {
+      await apiFetch(`/api/admin/students/${s.id}`, { method: "DELETE" });
+      setFeedback(`Candidate ${s.studentId} permanently deleted.`);
+      await loadStudents();
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to delete candidate"
+      );
+    }
   }
 
   async function handleOpenReview(id: string) {
@@ -474,6 +495,15 @@ export function AdminStudentsSection() {
                         >
                           <Power className="h-3.5 w-3.5" />
                           {s.isActive ? "Deactivate" : "Activate"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteStudent(s)}
+                          title="Permanently delete candidate account"
+                          aria-label="Permanently delete candidate account"
+                          className="inline-flex items-center justify-center rounded-lg bg-red-50 p-1.5 text-red-600 hover:bg-red-100 dark:bg-red-950/50 dark:text-red-400 cursor-pointer"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
                         </button>
                       </div>
                     </td>
