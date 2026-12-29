@@ -14,6 +14,7 @@ import {
 } from "../lib/googleCalendar";
 import { sendBookingEmail } from "../lib/email";
 import { invalidateGoogleBusyCache } from "../lib/slots";
+import { invalidatePublicInfoCache } from "./public";
 
 export const adminRouter = Router();
 adminRouter.use(requireOwner);
@@ -240,6 +241,7 @@ adminRouter.post(
         interviewerName: req.owner!.name,
       });
 
+      invalidateGoogleBusyCache(req.owner!.ownerId);
       res.json({ booking: updated });
     } catch (err) {
       if (err instanceof Error && err.message === "CONFLICT") {
@@ -322,6 +324,7 @@ adminRouter.delete(
     }
 
     await prisma.booking.delete({ where: { id: booking.id } });
+    invalidateGoogleBusyCache(req.owner!.ownerId);
     res.json({ success: true });
   }
 );
@@ -377,6 +380,8 @@ adminRouter.get("/settings", async (req: AuthenticatedRequest, res) => {
   const settings = await prisma.availabilitySettings.findUnique({
     where: { ownerId: req.owner!.ownerId },
   });
+  invalidateGoogleBusyCache(req.owner!.ownerId);
+  invalidatePublicInfoCache();
   res.json({ settings });
 });
 
@@ -424,6 +429,8 @@ adminRouter.put("/settings", async (req: AuthenticatedRequest, res) => {
     },
   });
 
+  invalidateGoogleBusyCache(req.owner!.ownerId);
+  invalidatePublicInfoCache();
   res.json({ settings });
 });
 
@@ -483,6 +490,7 @@ adminRouter.post("/blocked-dates", async (req: AuthenticatedRequest, res) => {
     },
   });
 
+  invalidateGoogleBusyCache(req.owner!.ownerId);
   res.status(201).json({ blockedDate: blocked });
 });
 
@@ -492,6 +500,7 @@ adminRouter.delete(
     await prisma.blockedDate.deleteMany({
       where: { id: String(req.params.id), ownerId: req.owner!.ownerId },
     });
+    invalidateGoogleBusyCache(req.owner!.ownerId);
     res.json({ success: true });
   }
 );

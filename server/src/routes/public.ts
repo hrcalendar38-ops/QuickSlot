@@ -33,6 +33,24 @@ import {
 
 export const publicRouter = Router();
 
+let publicInfoCache: {
+  expiresAt: number;
+  payload: {
+    interviewer: {
+      name: string;
+      title: string;
+      durationMinutes: number;
+      timezone: string;
+      bookingWindowDays: number;
+      googleConnected: boolean;
+    };
+  };
+} | null = null;
+
+export function invalidatePublicInfoCache() {
+  publicInfoCache = null;
+}
+
 const bookingLimiter = rateLimit({
   windowMs: 60 * 1000,
   max: 15,
@@ -88,6 +106,11 @@ const createBookingSchema = z.object({
 
 publicRouter.get("/info", async (_req, res) => {
   try {
+    if (publicInfoCache && publicInfoCache.expiresAt > Date.now()) {
+      res.json(publicInfoCache.payload);
+      return;
+    }
+
     const owner = await ensureDefaultOwnerExists();
     const full = await prisma.owner.findUnique({
       where: { id: owner.id },
@@ -107,7 +130,7 @@ publicRouter.get("/info", async (_req, res) => {
       },
     });
 
-    res.json({
+    const payload = {
       interviewer: {
         name: full?.name || "QuickSlot Team",
         title: full?.title || "Placement Interviewer",
@@ -116,7 +139,9 @@ publicRouter.get("/info", async (_req, res) => {
         bookingWindowDays: full?.settings?.bookingWindowDays || 30,
         googleConnected: Boolean(full?.googleConnection?.isConnected),
       },
-    });
+    };
+    publicInfoCache = { expiresAt: Date.now() + 60 * 1000, payload };
+    res.json(payload);
   } catch (err) {
     console.error("[Public Info Error]:", err);
     res.status(500).json({ error: "Failed to load portal info" });

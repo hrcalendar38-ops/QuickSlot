@@ -8,15 +8,28 @@ const freeBusyCache = new Map<
   string,
   { expiresAt: number; connected: boolean; busy: BusyPeriod[] }
 >();
+const calendarSummaryCache = new Map<
+  string,
+  {
+    expiresAt: number;
+    data: { year: number; month: number; timezone: string; dates: { date: string; status: DateStatus }[] };
+  }
+>();
 
 export function invalidateGoogleBusyCache(ownerId?: string) {
   if (!ownerId) {
     freeBusyCache.clear();
+    calendarSummaryCache.clear();
     return;
   }
   for (const key of freeBusyCache.keys()) {
     if (key.startsWith(`${ownerId}:`)) {
       freeBusyCache.delete(key);
+    }
+  }
+  for (const key of calendarSummaryCache.keys()) {
+    if (key.startsWith(`${ownerId}:`)) {
+      calendarSummaryCache.delete(key);
     }
   }
 }
@@ -233,14 +246,40 @@ export async function getMonthCalendarSummary(
   month: number, // 1-12
   requestedDuration?: number
 ) {
-  const owner = await prisma.owner.findUnique({
-    where: { id: ownerId },
-    include: {
-      settings: true,
-      googleConnection: { select: { isConnected: true } },
-      blockedDates: true,
-    },
-  });
+  const cacheKey = `${ownerId}:${year}:${month}:${requestedDuration || "default"}`;
+  const cached = calendarSummaryCache.get(cacheKey);
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.data;
+  }
+
+  const timezone = "Asia/Kolkata";
+  const daysInMonth = new Date(year, month, 0).getDate();
+  const monthPrefix = `${year}-${String(month).padStart(2, "0")}`;
+  const monthStartUtc = fromZonedTime(`${monthPrefix}-01T00:00:00`, timezone);
+  const monthEndUtc = fromZonedTime(
+    `${monthPrefix}-${String(daysInMonth).padStart(2, "0")}T23:59:59.999`,
+    timezone
+  );
+
+  const [owner, bookings] = await Promise.all([
+    prisma.owner.findUnique({
+      where: { id: ownerId },
+      include: {
+        settings: true,
+        googleConnection: { select: { isConnected: true } },
+        blockedDates: true,
+      },
+    }),
+    prisma.booking.findMany({
+      where: {
+        ownerId,
+        status: { in: ["PENDING", "CONFIRMED"] },
+        startTime: { lt: monthEndUtc },
+        endTime: { gt: monthStartUtc },
+      },
+      select: { startTime: true, endTime: true },
+    }),
+  ]);
 
   if (!owner || !owner.settings) {
     throw new Error("Interviewer settings not configured");
@@ -251,31 +290,12 @@ export async function getMonthCalendarSummary(
     requestedDuration && requestedDuration >= 10 && requestedDuration <= 180
       ? requestedDuration
       : settings.interviewDuration;
-  const timezone = "Asia/Kolkata";
   const todayStr = formatInTimeZone(new Date(), timezone, "yyyy-MM-dd");
   const maxDateStr = formatInTimeZone(
     addDays(new Date(), settings.bookingWindowDays),
     timezone,
     "yyyy-MM-dd"
   );
-
-  const daysInMonth = new Date(year, month, 0).getDate();
-  const monthPrefix = `${year}-${String(month).padStart(2, "0")}`;
-  const monthStartUtc = fromZonedTime(`${monthPrefix}-01T00:00:00`, timezone);
-  const monthEndUtc = fromZonedTime(
-    `${monthPrefix}-${String(daysInMonth).padStart(2, "0")}T23:59:59.999`,
-    timezone
-  );
-
-  const bookings = await prisma.booking.findMany({
-    where: {
-      ownerId,
-      status: { in: ["PENDING", "CONFIRMED"] },
-      startTime: { lt: monthEndUtc },
-      endTime: { gt: monthStartUtc },
-    },
-    select: { startTime: true, endTime: true },
-  });
 
   let googleBusy: BusyPeriod[] = [];
   if (owner.googleConnection?.isConnected) {
@@ -369,5 +389,10 @@ export async function getMonthCalendarSummary(
     }
   }
 
-  return { year, month, timezone, dates };
+  const result = { year, month, timezone, dates };
+  calendarSummaryCache.set(cacheKey, {
+    expiresAt: Date.now() + FREEBUSY_CACHE_TTL_MS,
+    data: result,
+  });
+  return result;
 }

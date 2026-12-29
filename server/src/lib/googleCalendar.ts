@@ -100,14 +100,35 @@ export async function exchangeCodeForTokens(ownerId: string, code: string) {
   });
 }
 
+const authorizedClientCache = new Map<
+  string,
+  { calendar: calendar_v3.Calendar; calendarId: string; expiresAt: number }
+>();
+
+export function invalidateGoogleClientCache(ownerId?: string) {
+  if (!ownerId) {
+    authorizedClientCache.clear();
+    return;
+  }
+  authorizedClientCache.delete(ownerId);
+}
+
 async function getAuthorizedCalendar(ownerId: string): Promise<{
   calendar: calendar_v3.Calendar;
   calendarId: string;
 } | null> {
+  const cached = authorizedClientCache.get(ownerId);
+  if (cached && cached.expiresAt > Date.now() + 5 * 60 * 1000) {
+    return { calendar: cached.calendar, calendarId: cached.calendarId };
+  }
+
   const conn = await prisma.googleCalendarConnection.findUnique({
     where: { ownerId },
   });
-  if (!conn || !conn.isConnected) return null;
+  if (!conn || !conn.isConnected) {
+    authorizedClientCache.delete(ownerId);
+    return null;
+  }
 
   if (!isGoogleConfigured()) {
     throw new Error("Google OAuth credentials are not configured on server");
@@ -145,16 +166,23 @@ async function getAuthorizedCalendar(ownerId: string): Promise<{
         where: { id: conn.id },
         data: { isConnected: false },
       });
+      authorizedClientCache.delete(ownerId);
       throw new Error(
         "Google Calendar token expired. Owner must reconnect Google Calendar."
       );
     }
   }
 
-  return {
-    calendar: google.calendar({ version: "v3", auth: oauth2Client }),
-    calendarId: conn.calendarId || "primary",
-  };
+  const calendar = google.calendar({ version: "v3", auth: oauth2Client });
+  const calendarId = conn.calendarId || "primary";
+  const expiryMs = oauth2Client.credentials.expiry_date || conn.tokenExpiry.getTime();
+  authorizedClientCache.set(ownerId, {
+    calendar,
+    calendarId,
+    expiresAt: expiryMs,
+  });
+
+  return { calendar, calendarId };
 }
 
 export interface BusyPeriod {

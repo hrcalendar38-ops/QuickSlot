@@ -5,8 +5,11 @@ import { AuthenticatedRequest, requireOwner } from "../lib/auth";
 import {
   exchangeCodeForTokens,
   generateGoogleAuthUrl,
+  invalidateGoogleClientCache,
   isGoogleConfigured,
 } from "../lib/googleCalendar";
+import { invalidateGoogleBusyCache } from "../lib/slots";
+import { invalidatePublicInfoCache } from "./public";
 
 export const googleRouter = Router();
 
@@ -79,6 +82,9 @@ googleRouter.get(
       }
 
       await exchangeCodeForTokens(req.owner!.ownerId, code);
+      invalidateGoogleClientCache(req.owner!.ownerId);
+      invalidateGoogleBusyCache(req.owner!.ownerId);
+      invalidatePublicInfoCache();
       res.clearCookie("gcal_oauth_state", { path: "/" });
       res.redirect(`${frontendUrl}/admin?gcal_connected=true`);
     } catch (err) {
@@ -95,6 +101,9 @@ googleRouter.post(
     await prisma.googleCalendarConnection.deleteMany({
       where: { ownerId: req.owner!.ownerId },
     });
+    invalidateGoogleClientCache(req.owner!.ownerId);
+    invalidateGoogleBusyCache(req.owner!.ownerId);
+    invalidatePublicInfoCache();
     res.json({ success: true });
   }
 );
